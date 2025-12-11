@@ -98,7 +98,7 @@ file(GLOB PRIM_TEST_CASES_SRC
 
 # Add grouped tests if experimental group gemm is enabled
 if(DNNL_EXPERIMENTAL_GROUPED_GEMM)
-    list(APPEND PRIM_TEST_CASES_SRC test_iface_grouped.cpp)
+    list(APPEND PRIM_TEST_CASES_SRC test_iface_grouped.cpp test_grouped_gemm.cpp)
 endif()
 
 if(DNNL_CPU_RUNTIME STREQUAL "NONE")
