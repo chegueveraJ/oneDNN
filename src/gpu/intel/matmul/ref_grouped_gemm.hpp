@@ -164,7 +164,6 @@ struct ref_grouped_gemm_t : public primitive_t {
                 = !attr_scales.has_default_values(DNNL_ARG_SRC);
         kernel_ctx.define_int("WITH_SRC_SCALES", with_src_scales ? 1 : 0);
 
-        const auto &attr_scales = pd()->attr()->scales_;
         const bool with_wei_scales
                 = !attr_scales.has_default_values(DNNL_ARG_WEIGHTS);
         kernel_ctx.define_int("WITH_WEI_SCALES", with_wei_scales ? 1 : 0);
