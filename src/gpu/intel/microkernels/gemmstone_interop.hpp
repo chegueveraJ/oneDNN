@@ -14,13 +14,15 @@
 * limitations under the License.
 *******************************************************************************/
 
-#ifndef GPU_MICROKERNELS_ENTRANCE_AGENT_HPP
-#define GPU_MICROKERNELS_ENTRANCE_AGENT_HPP
+#ifndef GPU_MICROKERNELS_GEMMSTONE_INTEROP_HPP
+#define GPU_MICROKERNELS_GEMMSTONE_INTEROP_HPP
 
-#include "package.hpp"
+#include <cstdint>
+#include <string>
+#include <vector>
 
-// The entrance agent is a stateless class that analyzes an incoming package from the microkernel provider,
-//   deducing information from the raw microkernel binary.
+#include "gemmstone/microkernel/shim.hpp"
+#include "gemmstone/microkernel_provider.hpp"
 
 namespace dnnl {
 namespace impl {
@@ -28,16 +30,22 @@ namespace gpu {
 namespace intel {
 namespace micro {
 
-class EntranceAgent {
-public:
-    enum class Status {
-        Success,
-        UncertainClobbers,
-        UnsupportedHW,
-    };
+using HWInformation = gemmstone::microkernel::HWInformation;
+using StructuredType = gemmstone::microkernel::StructuredType;
+using TensorConfig = gemmstone::microkernel::TensorConfig;
+using RegisterRange = gemmstone::microkernel::RegisterRange;
+using Protocol = gemmstone::microkernel::Protocol;
+using GEMMOptions = gemmstone::microkernel::GEMMOptions;
+using Package = gemmstone::microkernel::Package;
 
-    static Status scan(Package &package);
-};
+Protocol makeProtocol(const GEMMOptions &options);
+
+using gemmstone::microkernel::alignmentForLD;
+using gemmstone::microkernel::selectGEMM;
+
+using HostLanguage = gemmstone::microkernel::HostLanguage;
+using ShimOptions = gemmstone::microkernel::ShimOptions;
+using gemmstone::microkernel::generateShim;
 
 } /* namespace micro */
 } // namespace intel
