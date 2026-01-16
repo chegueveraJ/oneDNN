@@ -17,9 +17,9 @@
 #include "gpu/intel/sycl/utils.hpp"
 
 #include "gpu/intel/compute/ukernels.hpp"
-#include "gpu/intel/l0/utils/utils.hpp"
 #include "gpu/intel/ocl/utils/utils.hpp"
 #include "gpu/intel/sycl/engine.hpp"
+#include "gpu/intel/ze/utils/utils.hpp"
 #include "xpu/ocl/engine_factory.hpp"
 #include "xpu/ocl/utils.hpp"
 #include "xpu/sycl/compat.hpp"
@@ -37,7 +37,7 @@ namespace sycl {
 // The `get_device_uuid` function packs 128 bits of the device UUID, which are
 // represented as an uint8_t array of size 16, to 2 uint64_t values.
 xpu::device_uuid_t get_device_uuid(const ::sycl::device &dev) {
-    return gpu::intel::l0::get_device_uuid(
+    return gpu::intel::ze::get_device_uuid(
             xpu::sycl::compat::get_native<ze_device_handle_t>(dev));
 }
 
@@ -60,7 +60,7 @@ status_t sycl_create_kernels_with_level_zero(
     ze_module_handle_t ze_module = nullptr;
     std::vector<ze_kernel_handle_t> ze_kernels;
 
-    gpu::intel::l0::create_kernels(
+    gpu::intel::ze::create_kernels(
             ze_device, ze_ctx, kernel_names, binary, &ze_module, ze_kernels);
 
     ::sycl::kernel_bundle<::sycl::bundle_state::executable> kernel_bundle

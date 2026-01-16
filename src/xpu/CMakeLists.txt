@@ -25,8 +25,12 @@ if(DNNL_WITH_SYCL)
     add_subdirectory(sycl)
 endif()
 
-if(DNNL_GPU_VENDOR STREQUAL "INTEL")
+if(DNNL_GPU_RUNTIME MATCHES "OCL")
     add_subdirectory(ocl)
+endif()
+
+if(DNNL_GPU_RUNTIME MATCHES "ZE")
+    add_subdirectory(ze)
 endif()
 
 set(OBJ_LIB ${LIB_PACKAGE_NAME}_xpu)

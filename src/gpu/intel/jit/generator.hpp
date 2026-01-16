@@ -43,9 +43,9 @@
 #include "ngen_opencl.hpp"
 #endif
 
-#if DNNL_GPU_RUNTIME == DNNL_RUNTIME_L0
-#include "gpu/intel/l0/engine.hpp"
-#include "gpu/intel/l0/kernel.hpp"
+#if DNNL_GPU_RUNTIME == DNNL_RUNTIME_ZE
+#include "gpu/intel/ze/engine.hpp"
+#include "gpu/intel/ze/kernel.hpp"
 #include "ngen_level_zero.hpp"
 #endif
 
@@ -96,7 +96,7 @@ template <gpu_gen_t hw>
 using ngen_code_generator_t = ngen::OpenCLCodeGenerator<hw>;
 #endif
 
-#if DNNL_GPU_RUNTIME == DNNL_RUNTIME_L0
+#if DNNL_GPU_RUNTIME == DNNL_RUNTIME_ZE
 template <gpu_gen_t hw>
 using ngen_code_generator_t = ngen::LevelZeroCodeGenerator<hw>;
 #endif
@@ -137,14 +137,14 @@ public:
                 ocl_engine->context(), ocl_engine->device());
         return ocl::kernel_t::make(kernel, ocl_kernel, {});
 #endif
-#if DNNL_GPU_RUNTIME == DNNL_RUNTIME_L0
-        auto *l0_engine = utils::downcast<const l0::engine_t *>(engine);
-        auto l0_module_kernel = ngen_code_generator_t<hw>::getKernel(
-                l0_engine->context(), l0_engine->device());
-        auto l0_module = std::make_shared<l0::module_wrapper_t>(
-                l0_module_kernel.first);
-        return l0::kernel_t::make(
-                kernel, l0_module, l0_module_kernel.second, kernel_name());
+#if DNNL_GPU_RUNTIME == DNNL_RUNTIME_ZE
+        auto *ze_engine = utils::downcast<const ze::engine_t *>(engine);
+        auto ze_module_kernel = ngen_code_generator_t<hw>::getKernel(
+                ze_engine->context(), ze_engine->device());
+        auto ze_module = std::make_shared<xpu::ze::module_wrapper_t>(
+                ze_module_kernel.first);
+        return ze::kernel_t::make(
+                kernel, ze_module, ze_module_kernel.second, kernel_name());
 #endif
     }
 };

@@ -26,9 +26,9 @@
 #include "gpu/intel/ocl/utils/utils.hpp"
 #endif
 
-#if DNNL_GPU_RUNTIME == DNNL_RUNTIME_L0
-#include "gpu/intel/l0/engine.hpp"
-#include "gpu/intel/l0/utils/utils.hpp"
+#if DNNL_GPU_RUNTIME == DNNL_RUNTIME_ZE
+#include "gpu/intel/ze/engine.hpp"
+#include "gpu/intel/ze/utils.hpp"
 #endif
 
 namespace dnnl {
@@ -70,9 +70,9 @@ bool mayiuse_microkernels(const engine_t *engine) {
                         cl_microkernels_check_kernel_code);
             }
 #endif
-#if DNNL_GPU_RUNTIME == DNNL_RUNTIME_L0
-            case runtime_kind::l0:
-                return utils::downcast<const l0::engine_t *>(engine)
+#if DNNL_GPU_RUNTIME == DNNL_RUNTIME_ZE
+            case runtime_kind::ze:
+                return utils::downcast<const ze::engine_t *>(engine)
                         ->mayiuse_microkernels();
 #endif
             default: return false;
