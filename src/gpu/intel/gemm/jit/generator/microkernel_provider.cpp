@@ -22,9 +22,11 @@
 #include "gemmstone/generator.hpp"
 #include "gemmstone/kernel_selector.hpp"
 #include "gemmstone/strategy_parser.hpp"
+#include "ngen_decoder.hpp"
 #include "npack/neo_packager.hpp"
 
 GEMMSTONE_NAMESPACE_START
+namespace microkernel {
 
 #define _CATALOG_ CatalogMMR
 #include "selector/db/ukernel_mmr.db"
@@ -42,25 +44,23 @@ GEMMSTONE_NAMESPACE_START
 #undef _CATALOG_
 
 using namespace ngen;
-using namespace micro;
-
 
 static inline bool getStrategyByHeuristics(HW hw, GEMMStrategy &strategy, bool localA, bool localB,
                                            GEMMProblem &problem, HWInformation hwInfo, SizeParams sizes,
                                            const std::vector<StrategyRequirement> &reqs);
 
-Package selectGEMMMicrokernel(GEMMProtocol protocol, HWInformation hwInfo, SizeParams sizes,
-                              const GEMMProblem &problem_, const std::vector<StrategyRequirement> &reqs_,
-                              void (*strategyAdjuster)(GEMMStrategy &strategy))
+Package selectGEMM(const Protocol &protocol, const GEMMOptions &options, HWInformation hwInfo, SizeParams sizes,
+                   const GEMMProblem &problem_, const std::vector<StrategyRequirement> &reqs_,
+                   void (*strategyAdjuster)(GEMMStrategy &strategy))
 {
-    bool localA = protocol.options().localA;
-    bool localB = protocol.options().localB;
-    bool beta1 = protocol.options().addToC;
-    bool slmPtr = protocol.options().slmPtr;
-    bool scaleA = protocol.options().scaleA;
-    bool scaleB = protocol.options().scaleB;
-    bool offsetA = protocol.options().offsetA;
-    bool offsetB = protocol.options().offsetB;
+    bool localA = options.localA;
+    bool localB = options.localB;
+    bool beta1 = options.addToC;
+    bool slmPtr = options.slmPtr;
+    bool scaleA = options.scaleA;
+    bool scaleB = options.scaleB;
+    bool offsetA = options.offsetA;
+    bool offsetB = options.offsetB;
 
     bool transC = !isColMajor(problem_.C.layout);
 
@@ -377,5 +377,5 @@ static inline bool getStrategyByHeuristics(HW hw, GEMMStrategy &strategy, bool l
     return true;
 }
 
+}
 GEMMSTONE_NAMESPACE_END
-

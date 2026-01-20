@@ -14,62 +14,25 @@
 * limitations under the License.
 *******************************************************************************/
 
-#include "protocol.hpp"
-
 #include <stdexcept>
+
+#include "gpu/intel/microkernels/gemmstone_interop.hpp"
+
 namespace dnnl {
 namespace impl {
 namespace gpu {
 namespace intel {
 namespace micro {
 
-[[noreturn]] void unknownProtocol() {
-    throw std::runtime_error("Unknown protocol");
-}
-
-GEMMProtocol::GEMMProtocol(const Options &options) {
-    family = Family::GEMM;
-    ioptions = options.toOptionsMask();
-}
-
-GEMMProtocol::Options GEMMProtocol::options() const {
-    return Options(ioptions);
-}
-
-#define PDISPATCH(routine, cand) \
-    if (family == Family::cand) \
-    return reinterpret_cast<const cand##Protocol *>(this)->routine()
-
-const char *Protocol::kernelBaseName() const {
-    PDISPATCH(kernelBaseName, GEMM);
-    unknownProtocol();
-}
-
-std::vector<ProtocolArgument> Protocol::arguments() const {
-    PDISPATCH(arguments, GEMM);
-    unknownProtocol();
-}
-
-std::vector<ProtocolSetting> Protocol::settings() const {
-    PDISPATCH(settings, GEMM);
-    unknownProtocol();
-}
-
-#undef PDISPATCH
-
-const char *GEMMProtocol::kernelBaseName() const {
-    return "ugemm";
-}
-
-std::vector<ProtocolArgument> GEMMProtocol::arguments() const {
-    auto In = ProtocolArgument::In;
-    auto Out = ProtocolArgument::Out;
+std::vector<Protocol::Argument> arguments(const GEMMOptions &o) {
+    auto In = Protocol::Argument::In;
+    auto Out = Protocol::Argument::Out;
 
     auto LocalPointer = StructuredType::LocalPointer;
     auto GlobalPointer = StructuredType::GlobalPointer;
     auto s32 = StructuredType::s32;
 
-    static ProtocolArgument args[] = {
+    static Protocol::Argument args[] = {
             {"a", In, GlobalPointer},
             {"lda", In, s32},
             {"b", In, GlobalPointer},
@@ -84,14 +47,12 @@ std::vector<ProtocolArgument> GEMMProtocol::arguments() const {
             {"local_id_m", In, s32},
             {"local_id_n", In, s32},
     };
-    std::vector<ProtocolArgument> argsV
+    std::vector<Protocol::Argument> argsV
             = {args, args + sizeof(args) / sizeof(args[0])};
-
-    auto o = options();
 
     if (o.localA) argsV[0].stype.format = LocalPointer;
     if (o.localB) argsV[2].stype.format = LocalPointer;
-    if (o.addToC) argsV[4].direction = ProtocolArgument::InOut;
+    if (o.addToC) argsV[4].direction = Protocol::Argument::InOut;
     if (o.slmPtr) argsV.push_back({"slm", In, LocalPointer});
     if (o.scaleA) argsV.push_back({"a_scale", In, GlobalPointer});
     if (o.offsetA) argsV.push_back({"a_offset", In, GlobalPointer});
@@ -103,8 +64,8 @@ std::vector<ProtocolArgument> GEMMProtocol::arguments() const {
     return argsV;
 }
 
-std::vector<ProtocolSetting> GEMMProtocol::settings() const {
-    static ProtocolSetting settings[] = {
+std::vector<Protocol::Setting> settings() {
+    static Protocol::Setting settings[] = {
             {"sg_tile_m"},
             {"sg_tile_n"},
             {"wg_tile_m"},
@@ -114,9 +75,13 @@ std::vector<ProtocolSetting> GEMMProtocol::settings() const {
             {"sg_per_wg_k"},
             {"slm_size"},
     };
-    static std::vector<ProtocolSetting> settingsV
+    static std::vector<Protocol::Setting> settingsV
             = {settings, settings + sizeof(settings) / sizeof(settings[0])};
     return settingsV;
+}
+
+Protocol makeProtocol(const GEMMOptions &o) {
+    return {"ugemm", arguments(o), settings()};
 }
 
 } /* namespace micro */
