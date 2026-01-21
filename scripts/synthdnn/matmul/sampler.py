@@ -15,8 +15,8 @@
 ################################################################################
 
 import itertools
-import random
 import math
+import random
 
 from matmul.primitive import *
 

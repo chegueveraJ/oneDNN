@@ -15,15 +15,14 @@
 # limitations under the License.
 ################################################################################
 
-import matplotlib.pyplot as plt
-import matplotlib.style
-from matplotlib import colors
-from matplotlib import gridspec
-from mpl_toolkits.axes_grid1 import make_axes_locatable
-import matplotlib.ticker as mticker
 import math
 
+import matplotlib.pyplot as plt
+import matplotlib.style
+import matplotlib.ticker as mticker
 import report.metrics as metrics
+from matplotlib import colors, gridspec
+from mpl_toolkits.axes_grid1 import make_axes_locatable
 
 
 # Helpers for workaround for https: //github.com/matplotlib/matplotlib/issues/209
@@ -122,7 +121,8 @@ class Scatter:
 
 
 def initialize():
-    plt.style.use('Solarize_Light2')
+    plt.style.use("Solarize_Light2")
+
 
 def show():
     plt.show()

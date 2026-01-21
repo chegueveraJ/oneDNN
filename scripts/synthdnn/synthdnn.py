@@ -19,8 +19,9 @@ import argparse
 import os
 import sys
 
-from matmul import sampler as matmul_sampler
 from matmul import primitive as matmul
+from matmul import sampler as matmul_sampler
+
 
 def log(output):
     print("synthdnn: " + output)
