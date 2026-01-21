@@ -1,0 +1,9 @@
+[flake8]
+max-line-length = 80
+extend-ignore = E203
+exclude =
+    # No need to traverse our git directory
+    .git,
+    .github,
+    doc,
+    scripts/synthdnn

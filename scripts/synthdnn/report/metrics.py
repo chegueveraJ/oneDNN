@@ -21,6 +21,7 @@ class Scaling:
     def __init__(self):
         self.max_value = 0
 
+
 class SampleRelative(Scaling):
     title = "Sample Relative"
 
@@ -29,11 +30,13 @@ class SampleRelative(Scaling):
             self.max_value = value
         return
 
+
 class Absolute(Scaling):
     title = "Absolute"
 
     def update(self, value):
         return
+
 
 def scale_from_str(name):
     normalized = name.lower()

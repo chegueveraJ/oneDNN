@@ -14,10 +14,9 @@
 # limitations under the License.
 ################################################################################
 
-from matmul.primitive import Primitive as matmul
-
-import report.plotter as plotter
 import report.metrics as metrics
+import report.plotter as plotter
+from matmul.primitive import Primitive as matmul
 
 
 class Sample:

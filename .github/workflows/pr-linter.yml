@@ -118,6 +118,26 @@ jobs:
           config: ".github/.licenserc.yml"
           mode: "check"
 
+  other-lint:
+    name: Other Linters
+    runs-on: ubuntu-24.04
+    steps:
+      # Git Checkout
+      - name: Checkout Code
+        uses: actions/checkout@v6
+        with:
+          token: ${{ secrets.PAT || secrets.GITHUB_TOKEN }}
+          fetch-depth: 0
+
+      # MegaLinter
+      - name: MegaLinter
+        uses: oxsecurity/megalinter/flavors/python@v9
+        id: ml
+        env:
+          VALIDATE_ALL_CODEBASE: true
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MEGALINTER_CONFIG: .github/mega-linter.yml
+
   pr-status:
     name: Formatting
     runs-on: ubuntu-24.04
